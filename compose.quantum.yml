@@ -23,9 +23,10 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       MONITORS: >-
-        [{"id":"learn","name":"Learn","url":"https://learn.pollium.io","blurb":"learn.pollium.io"},
+        [{"id":"cassandra","name":"Cassandra","url":"https://pollium.io/","blurb":"pollium.io"},
+        {"id":"learn","name":"Learn","url":"https://learn.pollium.io","blurb":"learn.pollium.io"},
         {"id":"console","name":"Console","url":"https://admin.learn.pollium.io","blurb":"admin.learn.pollium.io"},
-        {"id":"tower","name":"Tower","url":"https://tower.pollium.io","blurb":"tower.pollium.io"},
+        {"id":"tower","name":"Sentinel","url":"https://tower.pollium.io","blurb":"tower.pollium.io"},
         {"id":"learn-api","name":"Learn API","url":"https://api.learn.pollium.io/health","blurb":"api.learn.pollium.io"},
         {"id":"iam","name":"IAM","url":"https://iam.pollium.io","blurb":"iam.pollium.io"},
         {"id":"iam-server","name":"IAM Server","url":"https://server.iam.pollium.io/health","blurb":"server.iam.pollium.io"},
