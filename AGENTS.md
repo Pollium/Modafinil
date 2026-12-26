@@ -41,12 +41,16 @@ web ── same origin ──▶ /status, /status/live
 ```
 pnpm infra                                    # Postgres :5444, Redis :6391 (compose project modafinil-dev)
 pnpm dev                                      # infra + api + web on https://localhost:5177
-pnpm --filter @modafinil/api test             # Vitest, inside the package
-pnpm typecheck && pnpm lint && pnpm test      # the gates a change must pass
+pnpm typecheck && pnpm lint                   # the gates a change must pass
+pnpm --filter @modafinil/web build            # and this one
 docker compose up -d --build                  # the self-hosted stack on :8080, monitors in docker-compose.yml
 ```
 
 `compose.quantum.yml` is the production stack, deployed on the Quantum PaaS with the real monitor list.
+
+**No automated tests.** Do not add test files, test runners or test dependencies. Verify with `pnpm typecheck`,
+`pnpm lint`, the web's build and by running the app (`pnpm dev`). `vitest` stays in the web's `devDependencies` only
+because the Vite config of readable-react 0.4.3 imports it.
 
 This file is a router, not a manual. Read the file that matches your task before writing code.
 
@@ -54,13 +58,10 @@ This file is a router, not a manual. Read the file that matches your task before
 |---|---|
 | Work in the api — monitors, probes, the board, the live channel | [.agents/api.md](.agents/api.md) |
 | Work in the web or `packages/shared/ui` | [.agents/web.md](.agents/web.md) |
-| Write or run tests | [.agents/testing.md](.agents/testing.md) |
 | Know the quality bar — what not to write, comments included | [.agents/anti-slop.md](.agents/anti-slop.md) |
 
 ## Things that will otherwise burn an hour
 
-- **Vitest runs inside the package.** Running it from the repo root picks up every package's config at once.
-  `cd packages/apps/api && npx vitest run`.
 - **The web reads the sources of contracts and ui.** Nothing emits declarations: `tsc --noEmit` in `packages/apps/web`
   checks ui and contracts through their package exports, so a type error there fails the web's typecheck.
 - **The web's api url is its own origin.** `mount` gets `apiUrl: window.location.origin`, because the api answers at

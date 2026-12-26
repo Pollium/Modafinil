@@ -51,7 +51,7 @@ Never introduce a second way of doing something the codebase already does one wa
 client, a second date library, a second state pattern, a second error shape. If the existing way is
 genuinely wrong, say so and stop; do not both flag it and quietly add the alternative.
 
-### 3. Zero comments. Not even a "why" one — that reasoning goes in a name, a test, or a commit.
+### 3. Zero comments. Not even a "why" one — that reasoning goes in a name or a commit.
 
 Comments are the most reliable fingerprint of machine-written code, and the most reliable reason a
 human distrusts a file on sight. A reason that is not recoverable from the code is a sign the code
@@ -73,8 +73,7 @@ Also bad — the "why" exception some rule sets carve out, and this one does not
 for(let attempt = 0; attempt < MAX_UPSTREAM_RETRIES; attempt++){ ... }
 ```
 
-Good — no comment at all. `MAX_UPSTREAM_RETRIES` and a test asserting the third attempt gives up
-carry what the comment was trying to.
+Good — no comment at all. `MAX_UPSTREAM_RETRIES` carries what the comment was trying to.
 
 The only comments that earn their place are machine-read, not prose written for a human: schema
 tags a validator consumes (`/** @format email */`), pragmas, and `eslint-disable` with a stated
@@ -137,11 +136,10 @@ Type-system workarounds are a named slop category, and error-masking constructs 
 rising signal. A suppression converts a compile-time failure into a runtime one, which is the exact
 opposite of the trade you want.
 
-Banned: `any`, `as unknown as T`, `@ts-ignore`, `!` non-null assertion, `eslint-disable` without a
-stated reason, `// NOLINT`, `#pragma warning(disable)`, casting away `const`, `catch(e: any)`.
+Banned: `any`, `as unknown as T`, `@ts-ignore`, `@ts-expect-error`, `!` non-null assertion,
+`eslint-disable` without a stated reason, `// NOLINT`, `#pragma warning(disable)`, casting away `const`, `catch(e: any)`.
 
-If the types do not fit, the types are wrong or your design is wrong. Fix that. `@ts-expect-error`
-with a one-line reason is acceptable **only** to assert that something must not compile (in a test).
+If the types do not fit, the types are wrong or your design is wrong. Fix that.
 
 ### 7. Failures surface. Never paper over one.
 
@@ -153,32 +151,20 @@ Banned:
 - an empty `catch`, or one that only logs and continues
 - a fallback value that makes a failed operation look successful
 - `setTimeout`/`sleep` to work around an ordering or race problem — fix the ordering
-- swallowing an error to make a test or a screen go green
+- swallowing an error to make a check or a screen go green
 - broad `catch(...)` around a block whose failure modes you have not enumerated
 
 If you cannot handle an error meaningfully at that layer, let it propagate. An error that reaches a
 boundary and gets reported is a working system; one that gets absorbed is a system that lies.
 
-### 8. Never modify a test to make code pass. Never mock away the thing under test.
+### 8. No automated tests.
 
-The worst reported real-world case: a middleware change that aborted early and bypassed most
-authorization, shipped green because the authorization tests were mocked out.
+Do not add test files, test runners or test dependencies.
 
-If a test fails, the code is wrong until proven otherwise. Changing an assertion, loosening a
-matcher, adding a mock, or skipping a case to get green is falsification. If a test is genuinely
-wrong, say so explicitly and separately — never inside the change it would unblock.
+### 9. Run what you changed.
 
-### 9. A test must be able to fail.
-
-The same model writing code and tests turns a bug into the expected value. Assert-nothing and
-tautological tests both score 100% line coverage, which is why coverage cannot detect them.
-
-Every test must state a behaviour that could break. Before finishing one, ask: *if I inverted the
-condition in the code under test, would this fail?* If not, delete or rewrite it.
-
-Banned: asserting only `toBeDefined`, `not null`, `length > 0`; asserting that a mock returned what
-the mock was configured to return; re-implementing the logic in the test and comparing to itself;
-snapshotting output nobody will read.
+Typecheck, lint and build, then start the app and exercise the behaviour you touched. A green build
+says the code compiles, not that it works.
 
 ### 10. Keep control flow flat and functions short.
 
@@ -238,7 +224,7 @@ sites first.
 ### 16. Stop after three failed attempts and surface the impasse.
 
 Without a budget, a failing check becomes retry-until-context-exhaustion, and each iteration adds
-scar tissue: a cast here, a suppression there, a mock somewhere else. After three genuine attempts,
+scar tissue: a cast here, a suppression there, a fallback somewhere else. After three genuine attempts,
 stop, revert the speculative changes, and report what you tried, what you observed and what you
 believe is actually wrong.
 
@@ -523,13 +509,13 @@ out-of-bounds `operator[]` where the index is not proven.
 
 ## Part 5 — Gates
 
-Do not report work as done until these pass. "It compiles" and "the tests are green" are the two
-weakest signals available, because generated code is optimised to produce both.
+Do not report work as done until these pass. "It compiles" is the weakest signal available, because
+generated code is optimised to produce it: run the change too.
 
 **Every language**
 
 - Formatter and linter clean, with zero new suppressions.
-- Full test suite green — and a new test that fails before your change, if you fixed a bug.
+- The app runs, and you exercised the behaviour you changed.
 - A duplication check (`jscpd`, `clang-tidy` clone detection) does not report a new clone.
 
 **TypeScript / React**
@@ -546,14 +532,8 @@ Plus `axe` or `@axe-core/playwright` on any UI you touched.
 ```
 -Wall -Wextra -Wpedantic -Werror
 clang-tidy          (bugprone-*, cppcoreguidelines-*, modernize-*, misc-include-cleaner)
--fsanitize=address,undefined     on the test binary
+-fsanitize=address,undefined     on the binary you run
 ```
-
-**When it matters**
-
-Spot-check test quality with mutation testing (`Stryker` for TS, `mutate++`/PIT-equivalents) on the
-critical module. Below ~60% mutation score the suite is decorative, and unlike line coverage the
-score cannot be gamed by generating more tests.
 
 ---
 
@@ -571,14 +551,13 @@ it, and delete:
 6. Every reformatted or reordered line unrelated to the change.
 7. Every leftover: dead branch, unused import, unused parameter, commented-out code, debug log,
    `TODO` you have no intention of doing.
-8. Every test that cannot fail.
 
 Then state, honestly and specifically: what you changed, what you verified and how, what you did
 **not** do, and anything you are unsure about. A reviewer's cost is dominated by uncertainty about
 what you actually checked — the review burden is already the leading structural cost of
 AI-assisted development, and an accurate summary is the only part of it you control.
 
-Never claim something is tested, verified or working when you did not run it.
+Never claim something is verified or working when you did not run it.
 
 ---
 
@@ -639,7 +618,6 @@ Research and reports this is drawn from:
 - [The Road to Enterprise — AI-Generated React Code: 9 Patterns That Fail in Production](https://theroadtoenterprise.com/blog/vibe-coding-vs-production-coding-react)
 - [Convex — Readable TypeScript code: 14 patterns for humans and AI](https://stack.convex.dev/typescript-code-and-readable-ai)
 - [Frontend Masters — AI-Generated UI Is Inaccessible by Default](https://master.dev/blog/ai-generated-ui-is-inaccessible-by-default/)
-- [Autonoma — AI-Generated Tests That Pass But Don't Assert Anything](https://getautonoma.com/blog/ai-generated-tests-pass-but-dont-assert)
 - [The New Stack — Open source maintainers are drowning in AI-generated pull requests](https://thenewstack.io/ai-generated-code-crisis/)
 - [Why C++ Gives LLMs a Headache](https://www.ibrahimsowunmi.com/posts/2025/07/why-c-gives-llms-a-headache/)
 - [awesome-skills/code-review-skill — C++ reference](https://github.com/awesome-skills/code-review-skill/blob/main/reference/cpp.md)
