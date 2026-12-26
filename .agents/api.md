@@ -22,7 +22,7 @@ src/modules/status/
 ```
 
 Discovery loads the default export of every file in a module's `controllers/`, `models/`, `queues/` and `gateways/`.
-A file outside those folders is never mounted, and a test file inside one would be.
+A file outside those folders is never mounted.
 
 ## Config
 
