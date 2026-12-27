@@ -34,8 +34,7 @@ services:
         {"id":"storage","name":"Storage","url":"https://storage.pollium.io/health/ready","blurb":"storage.pollium.io"},
         {"id":"foundry","name":"Foundry","url":"https://foundry.pollium.io","blurb":"foundry.pollium.io"},
         {"id":"foundry-api","name":"Foundry API","url":"https://server.foundry.pollium.io/health","blurb":"server.foundry.pollium.io"},
-        {"id":"condor","name":"Condor","url":"https://condor.pollium.io/","blurb":"condor.pollium.io"},
-        {"id":"condor-api","name":"Condor API","url":"https://condor.server.pollium.io/health","blurb":"condor.server.pollium.io"}]
+        {"id":"umami","name":"Umami","url":"https://analytics.pollium.io/api/heartbeat","blurb":"analytics.pollium.io"}]
     depends_on:
       - postgres
       - redis
